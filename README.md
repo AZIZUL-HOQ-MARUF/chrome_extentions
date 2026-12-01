@@ -1,1 +1,27 @@
-"# chrome_extensions" 
+# Chrome Extensions
+
+Two Chrome extensions for everyday browsing.
+
+---
+
+## [Readaloud](./readaloud/)
+
+Hear any web page read aloud in a natural voice. Select text and right-click, or press **Alt+Shift+V**. A floating player lets you pause, speed up, or start over.
+
+- Offline — runs [Kokoro-82M](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) entirely in the browser
+- Private — your text never leaves your machine
+- Word highlighting and auto-scroll while reading
+
+**Setup:** `cd readaloud && npm install && npm run build`, then load unpacked in `chrome://extensions`.
+
+---
+
+## [Snipkit](./snipkit/)
+
+Capture the current tab and annotate it instantly. One click opens a full editor — draw arrows, boxes, text, redact areas, then save or copy.
+
+- Zero dependencies — pure HTML, CSS, and vanilla JS
+- Keyboard shortcuts for every tool
+- No build step needed
+
+**Setup:** `node snipkit/generate-icons.js`, then load unpacked in `chrome://extensions`.
