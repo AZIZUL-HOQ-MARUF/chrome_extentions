@@ -8,7 +8,7 @@ let last = { state: 'idle' };
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({ id: MENU_SEL, title: 'Readaloud: read selection (Alt+Shift+V)', contexts: ['selection'] });
-    chrome.contextMenus.create({ id: MENU_END, title: 'Readaloud: read from here to end of article (Alt+Shift+B)', contexts: ['page', 'selection'] });
+    chrome.contextMenus.create({ id: MENU_END, title: 'Readaloud: read from here to end of article', contexts: ['page', 'selection'] });
   });
   // Download the voice model now, in the background, so the first read doesn't have to wait for it
   ensureOffscreen().then(() => toOffscreen({ cmd: 'preload' }));
@@ -91,10 +91,12 @@ async function pickFrame(mode) {
   try {
     const res = await chrome.scripting.executeScript({
       target: { tabId, allFrames: true },
-      func: () => { const s = getSelection(); return { n: s.rangeCount ? (s.isCollapsed ? 1 : 2) : 0, focus: document.hasFocus() }; },
+      func: () => { const s = getSelection(); return { n: s.rangeCount ? (s.isCollapsed ? 1 : 2) : 0, t: window.__readaloudTouched || 0, focus: document.hasFocus() }; },
     });
     const ok = res.filter((r) => r.result && r.result.n >= (mode === 'selection' ? 2 : 1));
-    return (ok.find((r) => r.result.focus) || ok[0])?.frameId;
+    // the frame you last clicked/selected in wins (a keyboard shortcut can blur the page, so focus alone isn't reliable)
+    ok.sort((a, b) => b.result.t - a.result.t || b.result.focus - a.result.focus);
+    return ok[0]?.frameId;
   } catch { return undefined; }
 }
 

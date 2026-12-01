@@ -97,6 +97,7 @@ offscreen.html + src/offscreen.js          splits text into sentences, generates
 | File | Purpose |
 |---|---|
 | `manifest.json` | Permissions, shortcut, security policy |
+| `track.js` | Tiny always-on script that remembers which frame you last clicked in |
 | `background.js` | Context menu, shortcut, routes messages, starts the offscreen player |
 | `bar.js` | Runs in the page: reads text and maps words to the DOM, highlights the spoken word, draggable player UI |
 | `popup.html/css/js` | Toolbar popup |
