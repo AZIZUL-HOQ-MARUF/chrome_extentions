@@ -1,5 +1,28 @@
 // Runs the TTS model and plays audio. Lives in an offscreen document so playback survives page changes.
-import { loadTTS, synth } from './engine.js';
+// The model lives in a worker (see worker.js); these two helpers talk to it.
+const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+const pending = new Map();
+let nextId = 1;
+let statusCb = () => {};
+let loadPromise;
+
+worker.onmessage = ({ data: m }) => {
+  if (m.type === 'status') return statusCb(m.note);
+  const p = pending.get(m.id);
+  if (!p) return;
+  pending.delete(m.id);
+  if (m.type === 'error') p.reject(new Error(m.message)); else p.resolve(m);
+};
+worker.onerror = (e) => {
+  for (const p of pending.values()) p.reject(new Error('Speech worker failed: ' + (e.message || 'could not start')));
+  pending.clear();
+};
+const ask = (msg) => new Promise((resolve, reject) => { const id = nextId++; pending.set(id, { resolve, reject }); worker.postMessage({ ...msg, id }); });
+const loadTTS = (onStatus) => {
+  if (onStatus) statusCb = onStatus; // latest caller gets the progress text
+  return (loadPromise ??= ask({ type: 'load' }).catch((e) => { loadPromise = undefined; throw e; }));
+};
+const synth = (text, voice, speed) => ask({ type: 'synth', text, voice, speed }); // -> { audio, sampling_rate }
 
 const LOOKAHEAD = 2; // chunks generated ahead of playback; small so speed changes apply quickly
 const GAP_SENTENCE = 0.18; // seconds of silence after a sentence
@@ -65,7 +88,7 @@ function wordFractions(words) {
 async function play(text) {
   stop();
   lastText = text;
-  words = text.match(/S+/g) || [];
+  words = text.match(/\S+/g) || [];
   chunks = chunk(text);
   total = chunks.length;
   if (!total) return emit('idle');

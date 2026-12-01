@@ -80,7 +80,7 @@ offscreen.html + src/offscreen.js          splits text into sentences, generates
 
 - Text is split into paragraphs and sentences. Each is spoken with a short pause after it, and a longer one after paragraphs.
 - Audio is generated two sentences ahead of what is playing, then scheduled with the Web Audio API so there are no gaps.
-- The model runs in an **offscreen document**, so playback continues while you switch tabs.
+- The model runs in a **worker inside an offscreen document**, so playback continues while you switch tabs.
 - With **WebGPU** (most recent Chrome on a normal GPU) the larger fp32 model is used, which is fast but a bigger first download (about 330 MB). Without WebGPU, a small 8-bit model (about 90 MB) runs on the CPU via WASM, which is slower.
 
 ## Known limits
@@ -100,7 +100,8 @@ offscreen.html + src/offscreen.js          splits text into sentences, generates
 | `background.js` | Context menu, shortcut, routes messages, starts the offscreen player |
 | `bar.js` | Runs in the page: reads text and maps words to the DOM, highlights the spoken word, draggable player UI |
 | `popup.html/css/js` | Toolbar popup |
-| `offscreen.html`, `src/offscreen.js` | Chunking, generation queue, audio playback |
+| `offscreen.html`, `src/offscreen.js` | Chunking, generation queue, audio playback, word timing |
+| `src/worker.js` | Runs the model in a worker thread so the page stays responsive while it generates |
 | `src/engine.js` | Loads Kokoro (WebGPU or WASM) and generates speech |
 | `build.mjs` | Bundles `src/` into `dist/` and copies the ONNX runtime WASM files |
 | `generate-icons.js` | Regenerates `icons/` (`node generate-icons.js`) |

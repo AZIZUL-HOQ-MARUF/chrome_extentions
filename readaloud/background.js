@@ -29,6 +29,14 @@ chrome.commands.onCommand.addListener(async (cmd) => {
   start(mode);
 });
 
+// The text being read belongs to the page: stop when that tab reloads, navigates away, or closes.
+chrome.tabs.onUpdated.addListener((id, change) => { if (id === tabId && change.status === 'loading') stopReading(); });
+chrome.tabs.onRemoved.addListener((id) => { if (id === tabId) stopReading(); });
+function stopReading() {
+  tabId = null;
+  if (last.state !== 'idle') toOffscreen({ cmd: 'stop' });
+}
+
 chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
   if (msg.type === 'state' || msg.type === 'word') { // from the offscreen player
     if (msg.type === 'state') last = msg;

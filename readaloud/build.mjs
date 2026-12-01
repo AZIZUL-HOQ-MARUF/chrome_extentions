@@ -5,7 +5,7 @@ import { cpSync, mkdirSync } from 'node:fs';
 mkdirSync('dist', { recursive: true });
 
 await build({
-  entryPoints: { offscreen: 'src/offscreen.js', engine: 'src/engine.js' },
+  entryPoints: { offscreen: 'src/offscreen.js', worker: 'src/worker.js' },
   outdir: 'dist',
   bundle: true,
   format: 'esm',
