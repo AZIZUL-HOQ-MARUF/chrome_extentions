@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snipkit Editor</title>
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <div id="toolbar">
+    <div class="toolbar-group" id="tool-buttons">
+      <button class="tool-btn active" data-tool="select" title="Select (S)">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 2L3 12L6 9L8 14L10 13L8 8L12 8L3 2Z" fill="currentColor"/>
+        </svg>
+      </button>
+      <button class="tool-btn" data-tool="text" title="Text (T)">T</button>
+      <button class="tool-btn" data-tool="circle" title="Circle (C)">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </button>
+      <button class="tool-btn" data-tool="rect" title="Rectangle (R)">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <rect x="2.5" y="4.5" width="11" height="7" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </button>
+      <button class="tool-btn" data-tool="arrow-single" title="Arrow (A)">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <line x1="2" y1="14" x2="14" y2="2" stroke="currentColor" stroke-width="1.5"/>
+          <polyline points="7,2 14,2 14,9" stroke="currentColor" stroke-width="1.5" fill="none"/>
+        </svg>
+      </button>
+      <button class="tool-btn" data-tool="arrow-double" title="Double Arrow (D)">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <line x1="2" y1="8" x2="14" y2="8" stroke="currentColor" stroke-width="1.5"/>
+          <polyline points="5,5 2,8 5,11" stroke="currentColor" stroke-width="1.5" fill="none"/>
+          <polyline points="11,5 14,8 11,11" stroke="currentColor" stroke-width="1.5" fill="none"/>
+        </svg>
+      </button>
+      <button class="tool-btn" data-tool="blackbox" title="Black Box (B)">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <rect x="2.5" y="4.5" width="11" height="7" fill="currentColor"/>
+        </svg>
+      </button>
+      <button class="tool-btn" data-tool="crop" title="Crop (X)">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M4 1V11H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M1 4H11V14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="toolbar-group" id="style-controls">
+      <div class="color-wrap" title="Color">
+        <input type="color" id="colorPicker" value="#FF3B30">
+      </div>
+      <div class="stroke-wrap" title="Stroke width">
+        <input type="range" id="strokeWidth" min="1" max="10" value="2">
+        <span id="strokeValue">2</span>
+      </div>
+      <div class="font-wrap" title="Font size (text tool)">
+        <span class="label">Aa</span>
+        <input type="range" id="fontSize" min="10" max="72" value="18">
+        <span id="fontValue">18</span>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="toolbar-group" id="history-controls">
+      <button class="action-btn" id="undoBtn" title="Undo (Ctrl+Z)" disabled>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 7C3 4.8 4.8 3 7 3H10C12.2 3 14 4.8 14 7C14 9.2 12.2 11 10 11H7" stroke="currentColor" stroke-width="1.5" fill="none"/>
+          <polyline points="5,4 2,7 5,10" stroke="currentColor" stroke-width="1.5" fill="none"/>
+        </svg>
+      </button>
+      <button class="action-btn" id="redoBtn" title="Redo (Ctrl+Y)" disabled>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M13 7C13 4.8 11.2 3 9 3H6C3.8 3 2 4.8 2 7C2 9.2 3.8 11 6 11H9" stroke="currentColor" stroke-width="1.5" fill="none"/>
+          <polyline points="11,4 14,7 11,10" stroke="currentColor" stroke-width="1.5" fill="none"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="toolbar-group" id="action-controls">
+      <button class="action-btn primary" id="downloadBtn" title="Download PNG (Ctrl+S)">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M8 2V11M8 11L5 8M8 11L11 8" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M2 13H14" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        Save
+      </button>
+      <button class="action-btn" id="clipboardBtn" title="Copy to Clipboard (Ctrl+C)">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <rect x="5" y="4" width="8" height="9" rx="1" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M5 6H3C2.4 6 2 5.6 2 5V3C2 2.4 2.4 2 3 2H11C11.6 2 12 2.4 12 3V4" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        Copy
+      </button>
+    </div>
+
+    <div id="toast-container"></div>
+  </div>
+
+  <div id="canvas-container">
+    <canvas id="mainCanvas"></canvas>
+    <textarea id="textInput" spellcheck="false" placeholder="Type here, Enter to confirm…"></textarea>
+  </div>
+
+  <script src="editor.js"></script>
+</body>
+</html>
