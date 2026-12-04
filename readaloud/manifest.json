@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Readaloud",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Select text on any page and hear it read aloud in a natural voice. Runs fully offline, no AI service or account.",
   "host_permissions": ["<all_urls>"],
   "permissions": ["contextMenus", "storage", "activeTab", "scripting", "offscreen"],

@@ -2,7 +2,8 @@
 // (2) highlights the word being spoken, (3) shows the draggable floating player (top frame only). The player lives in
 // a shadow root so page CSS can't touch it.
 (() => {
-  if (window.__readaloudBar) { window.__readaloudBar.show(); return; }
+  if (window.__readaloudBar) return;
+  window.__readaloudBar = true;
 
   const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
   let speed = 1;
@@ -17,15 +18,15 @@
   sheet.replaceSync('::highlight(readaloud){background-color:#fde047;color:#111827}');
 
   const cache = (fn) => { const m = new Map(); return (k) => (m.has(k) ? m.get(k) : (m.set(k, fn(k)), m.get(k))); };
-  const visible = cache((el) => !el.closest('script,style,noscript,template') && el.checkVisibility({ checkVisibilityCSS: true }));
-  const block = cache((el) => { let x = el; while (x.parentElement && /^(inline|contents)/.test(getComputedStyle(x).display)) x = x.parentElement; return x; });
 
-  // mode: 'selection' | 'toEnd' (selection/caret start → end of article) | 'none'. Returns the text to speak.
-  function capture(mode) {
-    tokens = [];
-    hl.clear();
+  // mode: 'selection' | 'toEnd' (selection/caret start → end of article) | 'none'. Returns the words; changes nothing on the page.
+  function scan(mode) {
+    // cached per scan only: sections get opened and closed between scans
+    const visible = cache((el) => !el.closest('script,style,noscript,template') && el.checkVisibility({ checkVisibilityCSS: true }));
+    const block = cache((el) => { let x = el; while (x.parentElement && /^(inline|contents)/.test(getComputedStyle(x).display)) x = x.parentElement; return x; });
+    const tokens = [];
     const sel = getSelection();
-    if (mode === 'none' || !sel.rangeCount) return '';
+    if (mode === 'none' || !sel.rangeCount) return tokens;
     const range = sel.getRangeAt(0).cloneRange();
     if (mode === 'toEnd') {
       const at = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
@@ -38,7 +39,7 @@
         range.setStart(range.startContainer, o);
       }
       range.setEnd(root, root.childNodes.length);
-    } else if (range.collapsed) return '';
+    } else if (range.collapsed) return tokens;
 
     const top = range.commonAncestorContainer;
     const walker = document.createTreeWalker(top.nodeType === 3 ? top.parentNode : top, NodeFilter.SHOW_TEXT);
@@ -65,12 +66,39 @@
       }
       if (first) tail = false; // whitespace-only node separates words
     }
+    return tokens;
+  }
+
+  const toText = (words) => words.map((t, i) => (i ? t.sep : '') + t.text).join('');
+
+  // The same words grouped under their headings (accordion cards count), for key points: [{title, text}]
+  function sections(mode) {
+    const words = scan(mode);
+    const out = [{ title: [], text: [] }];
+    let prev = null;
+    for (const w of words) {
+      const head = w.sn.parentElement.closest('h1,h2,h3,h4,h5,h6,[role=heading],summary,[aria-expanded]');
+      if (head && head !== prev) out.push({ title: [], text: [] });
+      out.at(-1)[head ? 'title' : 'text'].push(w);
+      prev = head;
+    }
+    const found = out
+      .map((s) => (s.title.length > 25 ? { title: [], text: [...s.title, ...s.text] } : s)) // a whole card marked as expandable, not a heading
+      .filter((s) => s.text.length) // collapsed or empty: nothing to summarize
+      .map((s) => ({ title: toText(s.title).replace(/\s+/g, ' ').replace(/:$/, ''), text: toText(s.text) }));
+    return found.length || !words.length ? found : [{ title: '', text: toText(words) }];
+  }
+
+  // Like scan, but also gets ready to highlight the words. Returns the text to speak.
+  function capture(mode) {
+    hl.clear();
+    tokens = scan(mode);
     if (tokens.length) {
       document.adoptedStyleSheets = [...document.adoptedStyleSheets.filter((x) => x !== sheet), sheet];
       CSS.highlights.set('readaloud', hl);
-      if (mode === 'selection') sel.removeAllRanges(); // so the word highlight is visible
+      if (mode === 'selection') getSelection().removeAllRanges(); // so the word highlight is visible
     }
-    return tokens.map((t, i) => (i ? t.sep : '') + t.text).join('');
+    return toText(tokens);
   }
 
   function showWord(i) {
@@ -191,7 +219,6 @@
     }
   
   
-    chrome.runtime.sendMessage({ cmd: 'status' }).then((s) => s && update({ type: 'state', ...s })).catch(() => {});
     chrome.storage.local.get({ speed: 1, barPos: null }).then((s) => {
       speed = s.speed;
       $('speed').textContent = speed + '×';
@@ -203,6 +230,7 @@
 
   function onMsg(m, _sender, reply) {
     if (m.type === 'capture') return void reply({ text: capture(m.mode) });
+    if (m.type === 'sections') return void reply(sections(m.mode));
     if (m.type === 'word') return showWord(m.index);
     if (m.type !== 'state') return;
     if (m.state === 'idle' || m.state === 'error') hl.clear();
@@ -211,6 +239,4 @@
   }
 
   chrome.runtime.onMessage.addListener(onMsg);
-  if (isTop) ui = buildUI();
-  window.__readaloudBar = { show: () => { if (isTop && !ui) ui = buildUI(); } };
 })();

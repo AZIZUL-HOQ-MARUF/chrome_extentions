@@ -11,6 +11,7 @@ Hear any web page read aloud in a natural voice. Select text and right-click, or
 - Offline — runs [Kokoro-82M](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) entirely in the browser
 - Private — your text never leaves your machine
 - Word highlighting and auto-scroll while reading
+- Key points of a page or selection, using Chrome's built-in Gemini Nano
 
 **Setup:** `cd readaloud && npm install && npm run build`, then load unpacked in `chrome://extensions`.
 

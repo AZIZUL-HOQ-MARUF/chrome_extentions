@@ -1,5 +1,7 @@
 // Runs the TTS model and plays audio. Lives in an offscreen document so playback survives page changes.
 // The model lives in a worker (see worker.js); these two helpers talk to it.
+import './points.js';
+
 const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
 const pending = new Map();
 let nextId = 1;
