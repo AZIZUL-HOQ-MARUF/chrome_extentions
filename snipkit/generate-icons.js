@@ -45,45 +45,36 @@ function buildIHDR(size) {
   return buf;
 }
 
-// Draw a simple camera-style icon:
-// violet background, white rounded lens circle, white body outline
-function getPixel(x, y, size) {
-  const cx = size / 2;
-  const cy = size / 2;
-  const margin = size * 0.08;
+// Violet rounded square with a white capture frame and a dot. Coordinates are on a 32 x 32 grid.
+const CORNER = [[-9, -4], [-9, -9], [-4, -9]]; // one corner of the frame, from the centre; mirrored for the others
 
-  // Rounded background — always violet
-  const bgR = 124, bgG = 58, bgB = 237;
+function distanceToSegment(x, y, [ax, ay], [bx, by]) {
+  const dx = bx - ax, dy = by - ay;
+  const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(x - ax - t * dx, y - ay - t * dy);
+}
 
-  if (size <= 16) {
-    // At 16px: simple violet with white dot in center
-    const dist = Math.sqrt((x - cx) ** 2 + (y - cy) ** 2);
-    const dotR = size * 0.22;
-    if (dist < dotR) return [255, 255, 255, 255];
-    return [bgR, bgG, bgB, 255];
+function isWhite(x, y) {
+  const u = -Math.abs(x - 16), v = -Math.abs(y - 16);
+  return Math.hypot(u, v) < 3.8 || Math.min(distanceToSegment(u, v, CORNER[0], CORNER[1]), distanceToSegment(u, v, CORNER[1], CORNER[2])) < 1.5;
+}
+
+function isInside(x, y) {
+  const r = 7, dx = Math.max(Math.abs(x - 16) - (16 - r), 0), dy = Math.max(Math.abs(y - 16) - (16 - r), 0);
+  return Math.hypot(dx, dy) < r;
+}
+
+function getPixel(px, py, size) {
+  const n = 8; // samples per side, for smooth edges
+  let inside = 0, white = 0;
+  for (let i = 0; i < n * n; i++) {
+    const x = ((px + ((i % n) + 0.5) / n) * 32) / size, y = ((py + (Math.floor(i / n) + 0.5) / n) * 32) / size;
+    if (!isInside(x, y)) continue;
+    inside++;
+    if (isWhite(x, y)) white++;
   }
-
-  // Camera body: slightly inset rounded rect
-  const bodyPad = size * 0.12;
-  const inBody = x >= bodyPad && x < size - bodyPad && y >= bodyPad + size * 0.1 && y < size - bodyPad;
-
-  if (!inBody) return [bgR, bgG, bgB, 255];
-
-  // Viewfinder bump (top center notch)
-  const bumpW = size * 0.18;
-  const bumpH = size * 0.12;
-  const inBump = Math.abs(x - cx) < bumpW / 2 && y >= bodyPad && y < bodyPad + size * 0.1 + bumpH;
-
-  // Lens circle
-  const lensR = size * 0.22;
-  const dist = Math.sqrt((x - cx) ** 2 + (y - cy) ** 2);
-  const inLensOuter = dist < lensR;
-  const inLensInner = dist < lensR * 0.6;
-
-  if (inBump) return [255, 255, 255, 255];
-  if (inLensInner) return [180, 120, 255, 255]; // inner lens (purple tint)
-  if (inLensOuter) return [255, 255, 255, 255]; // lens ring (white)
-  return [255, 255, 255, 200]; // camera body (semi-white)
+  const mix = (c) => Math.round(c + ((255 - c) * white) / (inside || 1));
+  return [mix(124), mix(58), mix(237), Math.round((255 * inside) / (n * n))];
 }
 
 function buildPixelData(size) {
