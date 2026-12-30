@@ -1,5 +1,6 @@
 // Owns the microphone and the recognition worker. Lives in an offscreen document because a service worker can't record.
 import type { Build, Command, FromWorker, State, ToWorker } from './types.ts';
+import type { Words } from './words.ts';
 import workletUrl from './worklet.ts?worker&url';
 
 interface Mic { stream: MediaStream; ctx: AudioContext }
@@ -37,7 +38,7 @@ function fail(error: string, needsPermission = false) {
 
 const toWorker = (m: ToWorker, transfer: Transferable[] = []) => worker?.postMessage(m, transfer);
 
-function startWorker(build: Build) {
+function startWorker(build: Build, words: Words) {
   if (worker && workerBuild !== build) {
     worker.terminate();
     worker = undefined;
@@ -52,7 +53,7 @@ function startWorker(build: Build) {
     };
     worker.onerror = (e) => fail(`The speech engine could not start (${e.message || 'unknown reason'}).`);
   }
-  toWorker({ type: 'start', build });
+  toWorker({ type: 'start', build, words });
 }
 
 /** `raw` turns off the browser's sound processing: the model was trained on unprocessed audio. */
@@ -113,7 +114,7 @@ const micError = (e: unknown) => {
   return 'Microphone: ' + message;
 };
 
-async function start(build: Build) {
+async function start(build: Build, words: Words = { listen: [], replace: [] }) {
   if (state.phase !== 'idle') return;
   const me = ++run;
   set({ phase: 'starting', final: '', partial: '', finishMs: undefined, error: undefined, needsPermission: false, cancelled: false });
@@ -122,7 +123,7 @@ async function start(build: Build) {
     const permission = await navigator.permissions.query({ name: 'microphone' });
     if (run !== me) return;
     if (permission.state !== 'granted') return fail('Microphone permission is needed. Allow it on the setup page.', true);
-    startWorker(build);
+    startWorker(build, words);
     await record(true, me);
   } catch (e) {
     if (run === me) fail(micError(e));
@@ -164,7 +165,7 @@ function copy(text: string) {
 
 chrome.runtime.onMessage.addListener((msg: Command & { target?: string }, _sender, reply) => {
   if (msg.target !== 'offscreen') return;
-  if (msg.cmd === 'start') start(msg.build);
+  if (msg.cmd === 'start') start(msg.build, msg.words);
   else if (msg.cmd === 'stop') stop();
   else if (msg.cmd === 'cancel') cancel();
   else if (msg.cmd === 'copy') reply(copy(msg.text));

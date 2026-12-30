@@ -1,6 +1,7 @@
 // Runs TinyASR (WebAssembly). C API: include/tinyasr.h in the TinyASR repo.
 import { punctuate } from './punctuate.ts';
 import type { Build, FromWorker, Stats, ToWorker } from './types.ts';
+import { replaceWords, type Words } from './words.ts';
 
 interface Engine {
   memory: WebAssembly.Memory;
@@ -9,6 +10,7 @@ interface Engine {
   tinyasr_clock(): number;
   tinyasr_load(asr: number, asrLen: number, vad: number, vadLen: number, err: number, errLen: number): number;
   tinyasr_session_new(models: number, lang: number, clock: number, beam: number, lowCpu: number, err: number, errLen: number): number;
+  tinyasr_session_set_context(session: number, title: number, description: number, caption: number, score: number): void;
   tinyasr_session_push(session: number, pcm: number, samples: number): number;
   tinyasr_session_finish(session: number): number;
   tinyasr_session_free(session: number): void;
@@ -16,7 +18,8 @@ interface Engine {
 type Word = { text: string };
 type Event = { type: 'commit'; words: Word[] } | { type: 'partial'; open: Word[]; tail: Word[] } | { type: 'eou' };
 
-const BEAM = 1; // greedy, as in the TinyASR demo; 4 is slower and slightly more accurate
+const BEAM = 1; // greedy, as in the TinyASR demo
+const BEAM_WITH_WORDS = 4; // slower, but greedy search pays no attention to the word list
 const ERR_LEN = 512;
 
 let x: Engine;
@@ -24,6 +27,7 @@ let models = 0;
 let session = 0;
 let final: string[] = [];
 let partial = '';
+let replacements: Words['replace'] = [];
 const stats: Stats = { file: '', loadMs: 0, memoryMB: 0, audioSec: 0, busySec: 0 };
 
 const send = (m: FromWorker) => postMessage(m);
@@ -31,6 +35,7 @@ const text = (words: Word[]) => words.map((w) => w.text);
 
 // Views are made fresh each time: the buffer is replaced whenever WASM memory grows.
 const bytes = () => new Uint8Array(x.memory.buffer);
+const cString = (s: string) => new TextEncoder().encode(s + '\0');
 function put(data: Uint8Array) {
   const ptr = x.tinyasr_alloc(data.length);
   bytes().set(data, ptr);
@@ -94,17 +99,27 @@ function recognise(call: () => number) {
   }
   if (events.length) report();
 }
+const tidy = (s: string) => punctuate(replaceWords(s, replacements));
 function report() {
   stats.memoryMB = x.memory.buffer.byteLength / 2 ** 20;
-  send({ type: 'update', final: punctuate(final.join(' ')), partial: punctuate(partial), stats });
+  send({ type: 'update', final: tidy(final.join(' ')), partial: tidy(partial), stats });
 }
 
 async function handle(m: ToWorker) {
   if (m.type === 'start') {
     if (!models) await load(m.build);
-    const lang = put(new TextEncoder().encode('bn\0'));
-    session = create((err) => x.tinyasr_session_new(models, lang, x.tinyasr_clock(), BEAM, 0, err, ERR_LEN));
+    const lang = put(cString('bn'));
+    const { listen, replace } = m.words;
+    const beam = listen.length ? BEAM_WITH_WORDS : BEAM;
+    session = create((err) => x.tinyasr_session_new(models, lang, x.tinyasr_clock(), beam, 0, err, ERR_LEN));
     x.tinyasr_dealloc(lang, 3);
+    if (listen.length) {
+      const list = cString(listen.join(' - ')); // the dash stops it from pairing up neighbouring entries
+      const ptr = put(list);
+      x.tinyasr_session_set_context(session, ptr, 0, 0, 0); // as a "title", the kind it weighs most; 0: default strength
+      x.tinyasr_dealloc(ptr, list.length);
+    }
+    replacements = replace;
     final = [];
     partial = '';
     stats.audioSec = stats.busySec = 0;

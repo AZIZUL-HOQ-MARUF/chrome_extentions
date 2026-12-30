@@ -3,48 +3,83 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width">
-  <title>Bangla Voice: setup and test</title>
+  <title>Bangla Voice</title>
+  <link rel="icon" href="/icons/icon32.png">
   <link rel="stylesheet" href="/src/setup.css">
 </head>
-<body>
+<body data-phase="idle">
   <main>
-    <h1>Bangla Voice</h1>
-    <p>Your voice is turned into text on this computer. Nothing is uploaded or saved.</p>
+    <header>
+      <h1>Bangla Voice</h1>
+      <p>Speak Bangla and it types for you. Everything stays on this computer.</p>
+    </header>
 
-    <section id="allow" hidden>
-      <h2>Allow the microphone</h2>
-      <p id="allow-help">Choose <b>Allow while visiting the site</b>. With “Allow this time”, Chrome will ask again later.</p>
-      <button id="allow-button">Allow microphone</button>
-    </section>
-
-    <section>
-      <h2>Start dictation</h2>
-      <p>Click in a text box, then press your shortcut, or right-click the box and choose <b>Bangla Voice</b>. Do the same again to stop.</p>
-      <p id="shortcut"></p>
-      <button id="shortcut-button">Change shortcut</button>
-    </section>
-
-    <section>
-      <h2>Test</h2>
-      <div class="row">
-        <button id="record" disabled>Start recording</button>
-        <label>Engine
-          <select id="build">
-            <option value="auto">Fastest available</option>
-            <option value="plain">Plain (fallback)</option>
-          </select>
-        </label>
+    <section class="try" aria-label="Try it">
+      <div id="output" lang="bn">
+        <p class="word" aria-hidden="true">বলুন</p>
+        <p class="text"><span id="final"></span> <span id="partial"></span></p>
       </div>
-      <p id="status" role="status"></p>
-      <p id="output" lang="bn"><span id="final"></span> <span id="partial"></span></p>
-      <dl>
-        <div><dt>Engine file</dt><dd id="file">–</dd></div>
-        <div><dt>Model load time</dt><dd id="load">–</dd></div>
-        <div><dt>Speed</dt><dd id="speed">–</dd></div>
-        <div><dt>Wait after stop</dt><dd id="finish">–</dd></div>
-        <div><dt>Engine memory</dt><dd id="memory">–</dd></div>
-      </dl>
+      <div class="actions">
+        <button id="allow-button" class="primary" hidden>Allow microphone</button>
+        <button id="record" class="primary" disabled>Start recording</button>
+        <p id="status" role="status"></p>
+      </div>
     </section>
+
+    <section>
+      <h2>Type on any page</h2>
+      <ol>
+        <li>Click in a text box.</li>
+        <li><span id="shortcut"></span> <button id="shortcut-button" class="link">Change shortcut</button></li>
+        <li>Speak, then press <kbd>Enter</kbd> or click <b>Done</b>. Your words appear at the cursor.</li>
+      </ol>
+      <p>Changed your mind? Press <kbd>Esc</kbd> or click <b>Cancel</b>, and nothing is typed.</p>
+    </section>
+
+    <section>
+      <h2>My words</h2>
+      <p>Add words it gets wrong. They are saved only on this computer and used from your next recording.</p>
+
+      <form id="listen-form" class="words" autocomplete="off">
+        <h3>Words to listen for</h3>
+        <p>Names, places and local words. It becomes more likely to hear them, but the result can take a little longer.</p>
+        <div class="fields">
+          <label>Word <input lang="bn" placeholder="সিলেট"></label>
+          <button class="secondary">Add word</button>
+        </div>
+        <p id="listen-problem" class="problem" role="alert"></p>
+        <ul id="listen-list"></ul>
+      </form>
+
+      <form id="replace-form" class="words" autocomplete="off">
+        <h3>Always replace</h3>
+        <p>For a word it gets wrong the same way every time.</p>
+        <div class="fields">
+          <label>When it types <input lang="bn"></label>
+          <label>Change it to <input lang="bn"></label>
+          <button class="secondary">Add replacement</button>
+        </div>
+        <p id="replace-problem" class="problem" role="alert"></p>
+        <ul id="replace-list"></ul>
+      </form>
+    </section>
+
+    <details>
+      <summary>Speed and memory</summary>
+      <label>Engine
+        <select id="build">
+          <option value="auto">Fastest available</option>
+          <option value="plain">Compatible (slower)</option>
+        </select>
+      </label>
+      <dl>
+        <div><dt>Speed</dt><dd id="speed">Not measured yet</dd></div>
+        <div><dt>Wait after you stop</dt><dd id="finish">Not measured yet</dd></div>
+        <div><dt>Time to load</dt><dd id="load">Not measured yet</dd></div>
+        <div><dt>Memory used</dt><dd id="memory">Not measured yet</dd></div>
+        <div><dt>Engine file</dt><dd id="file">Not loaded yet</dd></div>
+      </dl>
+    </details>
   </main>
   <script type="module" src="/src/setup.ts"></script>
 </body>

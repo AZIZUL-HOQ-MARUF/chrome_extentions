@@ -37,7 +37,7 @@ const text = () => page.evaluate(() => (document.querySelector('bangla-voice-pil
 
 test('shows live text without taking the focus, styled even on strict sites', async () => {
   await show({ kind: 'rec', label: 'Listening', text: 'আমি ভাত' });
-  assert.equal(await text(), 'ListeningEsc to cancelআমি ভাত');
+  assert.equal(await text(), 'Listening✓ DoneEnterCancelEscআমি ভাত');
   assert.equal(await page.evaluate(() => document.activeElement!.id), 'a');
   const [background, top] = await page.evaluate(() => {
     const pill = (window as any).root.querySelector('.pill');
@@ -65,6 +65,41 @@ test('Esc cancels and stays hidden from the page, but only while dictating', asy
   assert.deepEqual(await page.evaluate(() => (window as any).sent[0]), { cmd: 'cancel' });
   assert.equal(await text(), null);
   await show({ kind: 'error', label: 'No speech was heard.' });
+  assert.equal(await page.evaluate(() => [...(window as any).root.querySelectorAll('button')].every((b) => b.hidden)), true);
   await page.keyboard.press('Escape');
   assert.deepEqual(await seen(), [1, 2]);
+});
+
+test('Enter finishes instead of reaching the page, and does nothing more while finishing', async () => {
+  const seen = () => page.evaluate(() => [(window as any).sent.map((m: any) => m.cmd), (window as any).pageKeys]);
+  await show({ kind: 'rec', label: 'Listening' });
+  await page.keyboard.press('Shift+Enter'); // a new line, not ours
+  await page.keyboard.press('Enter');
+  await show({ kind: 'busy', label: 'Working' });
+  await page.keyboard.press('Enter');
+  assert.deepEqual(await seen(), [['stop'], ['Shift', 'Enter']]);
+  await show(null);
+  await page.keyboard.press('Enter');
+  assert.deepEqual(await seen(), [['stop'], ['Shift', 'Enter', 'Enter']]);
+});
+
+test('Done and Cancel work with the mouse, keep the focus, and the page does not see the click', async () => {
+  await page.evaluate(() => {
+    (window as any).clicks = 0;
+    for (const type of ['pointerdown', 'mousedown', 'click']) document.addEventListener(type, () => { (window as any).clicks++; });
+  });
+  const click = async (name: string) => {
+    const [x, y] = await page.evaluate((n) => {
+      const r = (window as any).root.querySelector('.' + n).getBoundingClientRect();
+      return [r.x + r.width / 2, r.y + r.height / 2];
+    }, name);
+    await page.mouse.click(x, y);
+  };
+  await show({ kind: 'rec', label: 'Listening', text: 'আমি' });
+  await click('done');
+  await click('cancel');
+  assert.deepEqual(await page.evaluate(() => (window as any).sent.map((m: any) => m.cmd)), ['stop', 'cancel']);
+  assert.equal(await page.evaluate(() => document.activeElement!.id), 'a');
+  assert.equal(await page.evaluate(() => (window as any).clicks), 0);
+  assert.equal(await text(), null);
 });

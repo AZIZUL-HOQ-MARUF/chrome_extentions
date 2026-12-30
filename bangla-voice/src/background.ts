@@ -1,6 +1,7 @@
 import type { Capture } from './insert.ts';
 import type {} from './content.ts';
 import type { Command, Pill, State } from './types.ts';
+import { loadWords } from './words.ts';
 
 /** Where the current dictation goes. Kept in storage.session because this script can be stopped at any time. */
 interface Dictation {
@@ -55,6 +56,7 @@ async function ensureOffscreen() {
   await creating;
 }
 async function toOffscreen(msg: Command) {
+  if (msg.cmd === 'start') msg = { ...msg, words: await loadWords() }; // the offscreen document can't read storage
   await ensureOffscreen();
   return chrome.runtime.sendMessage({ ...msg, target: 'offscreen' });
 }

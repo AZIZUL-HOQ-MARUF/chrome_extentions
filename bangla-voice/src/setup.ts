@@ -1,9 +1,10 @@
+import './my-words.ts';
 import type { Build, Command, State } from './types.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const record = $<HTMLButtonElement>('record');
 const build = $<HTMLSelectElement>('build');
-const LABEL = { idle: '', starting: 'Starting…', listening: 'Listening. Speak Bangla.', finishing: 'Working out the last words…' };
+const LABEL = { idle: 'Say a sentence in Bangla to try it.', starting: 'Starting…', listening: 'Listening. Speak Bangla.', finishing: 'Working out the last words…' };
 
 let phase: State['phase'] = 'idle';
 let allowed = false;
@@ -17,20 +18,22 @@ function status(text: string, error = false) {
 function show(s: State) {
   phase = s.phase;
   if (phase === 'idle') mine = false;
+  document.body.dataset.phase = phase;
+  $('output').classList.toggle('has-text', !!(s.final || s.partial));
   const recording = phase === 'starting' || phase === 'listening';
-  record.textContent = recording ? 'Stop' : 'Start recording';
+  record.textContent = recording ? 'Stop recording' : 'Start recording';
   record.disabled = phase === 'finishing' || (!allowed && !recording);
   build.disabled = phase !== 'idle';
-  status(s.error ?? LABEL[phase], !!s.error);
+  if (allowed || s.error) status(s.error ?? LABEL[phase], !!s.error);
   $('final').textContent = s.final;
   $('partial').textContent = s.partial;
-  $('finish').textContent = s.finishMs === undefined ? '–' : `${Math.round(s.finishMs)} ms`;
+  $('finish').textContent = s.finishMs === undefined ? 'Not measured yet' : `${(s.finishMs / 1000).toFixed(1)} s`;
   if (!s.stats) return;
   const { file, loadMs, memoryMB, audioSec, busySec } = s.stats;
   $('file').textContent = file;
   $('load').textContent = `${(loadMs / 1000).toFixed(2)} s`;
   $('memory').textContent = `${Math.round(memoryMB)} MB`;
-  $('speed').textContent = busySec ? `${(audioSec / busySec).toFixed(1)}× real time (${audioSec.toFixed(1)} s of audio)` : '–';
+  if (busySec) $('speed').textContent = `${(audioSec / busySec).toFixed(1)} times as fast as you speak`;
 }
 
 async function send(c: Command) {
@@ -51,11 +54,13 @@ addEventListener('pagehide', () => { if (mine) chrome.runtime.sendMessage({ cmd:
 const permission = await navigator.permissions.query({ name: 'microphone' });
 function showPermission() {
   allowed = permission.state === 'granted';
-  $('allow').hidden = allowed;
-  if (permission.state === 'denied') {
-    $('allow-help').textContent = 'The microphone is blocked. Click the icon at the left of the address bar, allow the microphone, then reload this page.';
-  }
+  const denied = permission.state === 'denied';
+  $('allow-button').hidden = allowed || denied;
+  record.hidden = !allowed;
   record.disabled = !allowed;
+  if (allowed) status(LABEL[phase]);
+  else if (denied) status('The microphone is blocked. Click the icon at the left of the address bar, allow the microphone, then reload this page.', true);
+  else status('When Chrome asks, choose “Allow while visiting the site”. With “Allow this time” it will ask again later.');
 }
 permission.onchange = showPermission;
 showPermission();
@@ -71,8 +76,10 @@ send({ cmd: 'status' });
 // Chrome keeps some keys for itself and then leaves the shortcut unset without saying so
 async function showShortcut() {
   const key = (await chrome.commands.getAll()).find((c) => c.name === 'dictate')?.shortcut;
-  $('shortcut').innerHTML = key ? 'Shortcut: <b></b>' : 'No shortcut is set. Choose <b>Change shortcut</b> and press the keys you want.';
-  if (key) $('shortcut').querySelector('b')!.textContent = key;
+  const keys = (key ?? '').split('+').filter(Boolean).map((k) => Object.assign(document.createElement('kbd'), { textContent: k }));
+  $('shortcut').replaceChildren(
+    ...(keys.length ? ['Press ', ...keys.flatMap((k) => [k, ' ']), 'or right-click the box and choose Bangla Voice.'] : ['Right-click the box and choose Bangla Voice. No shortcut is set yet.']),
+  );
 }
 showShortcut();
 addEventListener('focus', showShortcut); // back from Chrome's shortcut page

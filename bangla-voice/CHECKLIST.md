@@ -20,6 +20,7 @@ Reload the extension and refresh the page first. On each site, type a few words,
 ## Everywhere
 
 - [ ] Alt+Shift+D starts and stops
+- [ ] Enter and the pill's **Done** finish without sending the message; **Cancel** types nothing
 - [ ] Right-click in a text box, then **Bangla Voice**, starts and stops
 - [ ] Chrome's microphone sign goes away as soon as you stop
 - [ ] A password box is refused

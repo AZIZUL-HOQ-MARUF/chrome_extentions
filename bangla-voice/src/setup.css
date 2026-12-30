@@ -1,12 +1,80 @@
-:root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
-main { max-width: 640px; margin: 48px auto; padding: 0 20px; }
-h1 { font-size: 1.6rem; }
-h2 { font-size: 1.1rem; margin-top: 32px; }
-button, select { font: inherit; padding: 8px 14px; }
-.row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
-#status { min-height: 1.5em; }
-#status.error { color: light-dark(#b3261e, #ffb4ab); }
-#output { min-height: 6em; padding: 14px; border: 1px solid GrayText; border-radius: 8px; font-size: 1.25rem; overflow-wrap: anywhere; }
-#partial { opacity: 0.65; }
-dl div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid light-dark(#ddd, #444); }
-dd { margin: 0; font-variant-numeric: tabular-nums; }
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#e9f2ec, #07302a);
+  --ink: light-dark(#0c2f28, #e8f3ed);
+  --quiet: light-dark(#47665d, #a3c2b6);
+  --green: light-dark(#006a4e, #8fe0bd);
+  --on-green: light-dark(#ffffff, #07302a);
+  --red: light-dark(#c8202f, #ff8a86);
+  --word: clamp(96px, 20vw, 184px);
+  font: 17px/1.55 'Nirmala UI', system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+body { margin: 0; overflow-x: hidden; }
+main { max-width: 720px; margin: 0 auto; padding: 56px 24px 72px; }
+h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
+h1 { font-size: 1.25rem; line-height: 1.3; }
+h2 { font-size: 1.5rem; line-height: 1.3; margin-bottom: 16px; }
+header p { margin-top: 4px; }
+header p, #status { color: var(--quiet); }
+section + section, details { margin-top: 72px; }
+
+/* Bangla letters hang from a line, the matra. Here it runs across the whole page and the word hangs from it.
+   The two factors are where Nirmala UI Bold draws that line, measured from the font (a hair thicker, to hide the seam). */
+#output { position: relative; margin-top: 40px; min-height: calc(var(--word) * 1.33); }
+#output::before {
+  content: ''; position: absolute; left: calc(50% - 50vw); width: 100vw;
+  top: calc(var(--word) * 0.34); height: calc(var(--word) * 0.12);
+  background: var(--green); transition: background 0.2s;
+}
+.word { position: absolute; left: 0; top: 0; font-size: var(--word); font-weight: 700; line-height: 1.33; color: var(--green); transition: color 0.2s; }
+.text { padding-top: calc(var(--word) * 0.46 + 20px); font-size: 1.75rem; line-height: 1.6; overflow-wrap: anywhere; }
+#partial { color: var(--quiet); }
+.has-text .word { visibility: hidden; }
+[data-phase='listening'] #output::before { background: var(--red); animation: listen-line 1.4s ease-in-out infinite alternate; }
+[data-phase='listening'] .word { color: var(--red); animation: listen-word 1.4s ease-in-out infinite alternate; }
+@keyframes listen-line { to { background: color-mix(in srgb, var(--red) 60%, var(--paper)); } }
+@keyframes listen-word { to { color: color-mix(in srgb, var(--red) 60%, var(--paper)); } }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 28px; }
+#status { flex: 1 1 260px; }
+#status.error { color: var(--red); }
+
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.primary { padding: 14px 28px; border: 0; border-radius: 999px; background: var(--green); color: var(--on-green); font-weight: 700; }
+.primary:hover:enabled { filter: brightness(1.12); }
+.primary:disabled { opacity: 0.5; cursor: default; }
+[data-phase='listening'] #record { background: var(--red); }
+.link { padding: 0; border: 0; background: none; color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; border-radius: 6px; }
+.primary:focus-visible { border-radius: 999px; }
+
+ol { padding-left: 1.4em; }
+li { margin-bottom: 10px; padding-left: 6px; }
+li::marker { color: var(--green); font-weight: 700; }
+kbd { display: inline-block; padding: 1px 9px; border: 1px solid var(--quiet); border-bottom-width: 3px; border-radius: 6px; font: inherit; font-weight: 700; line-height: 1.4; }
+
+.words { margin-top: 32px; }
+h3 { font-size: 1.125rem; }
+.words p { color: var(--quiet); }
+.fields { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-top: 12px; }
+.fields label { flex: 1 1 180px; display: grid; gap: 4px; }
+.fields input { min-width: 0; padding: 9px 12px; }
+.fields input::placeholder { color: var(--quiet); opacity: 0.6; }
+.secondary { padding: 9px 18px; border: 2px solid var(--green); border-radius: 999px; background: none; color: var(--green); font-weight: 700; }
+.words .problem { margin-top: 10px; color: var(--red); }
+.problem:empty { display: none; }
+.words ul { padding: 0; margin-top: 12px; list-style: none; }
+.words li { display: flex; justify-content: space-between; gap: 16px; margin: 0; padding: 8px 0; border-bottom: 1px solid color-mix(in srgb, var(--quiet) 35%, transparent); }
+.words li span { overflow-wrap: anywhere; }
+
+summary { cursor: pointer; color: var(--quiet); }
+details label { display: flex; align-items: center; gap: 12px; margin: 20px 0 8px; }
+select, input { padding: 6px 10px; border: 1px solid var(--quiet); border-radius: 6px; background: var(--paper); }
+dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding: 6px 0; }
+dt { color: var(--quiet); }
+dd { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
