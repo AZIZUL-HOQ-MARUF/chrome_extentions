@@ -1,0 +1,19 @@
+{
+  "name": "bangla-voice",
+  "description": "Offline Bangla voice typing Chrome extension",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prebuild": "node scripts/fetch-assets.mjs",
+    "build": "tsc && vite build && npm run build:content",
+    "build:content": "vite build -c vite.content.config.ts",
+    "pretest": "npm run build:content",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

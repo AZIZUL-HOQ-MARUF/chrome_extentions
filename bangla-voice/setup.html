@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Bangla Voice: setup and test</title>
+  <link rel="stylesheet" href="/src/setup.css">
+</head>
+<body>
+  <main>
+    <h1>Bangla Voice</h1>
+    <p>Your voice is turned into text on this computer. Nothing is uploaded or saved.</p>
+
+    <section id="allow" hidden>
+      <h2>Allow the microphone</h2>
+      <p id="allow-help">Choose <b>Allow while visiting the site</b>. With “Allow this time”, Chrome will ask again later.</p>
+      <button id="allow-button">Allow microphone</button>
+    </section>
+
+    <section>
+      <h2>Start dictation</h2>
+      <p>Click in a text box, then press your shortcut, or right-click the box and choose <b>Bangla Voice</b>. Do the same again to stop.</p>
+      <p id="shortcut"></p>
+      <button id="shortcut-button">Change shortcut</button>
+    </section>
+
+    <section>
+      <h2>Test</h2>
+      <div class="row">
+        <button id="record" disabled>Start recording</button>
+        <label>Engine
+          <select id="build">
+            <option value="auto">Fastest available</option>
+            <option value="plain">Plain (fallback)</option>
+          </select>
+        </label>
+      </div>
+      <p id="status" role="status"></p>
+      <p id="output" lang="bn"><span id="final"></span> <span id="partial"></span></p>
+      <dl>
+        <div><dt>Engine file</dt><dd id="file">–</dd></div>
+        <div><dt>Model load time</dt><dd id="load">–</dd></div>
+        <div><dt>Speed</dt><dd id="speed">–</dd></div>
+        <div><dt>Wait after stop</dt><dd id="finish">–</dd></div>
+        <div><dt>Engine memory</dt><dd id="memory">–</dd></div>
+      </dl>
+    </section>
+  </main>
+  <script type="module" src="/src/setup.ts"></script>
+</body>
+</html>

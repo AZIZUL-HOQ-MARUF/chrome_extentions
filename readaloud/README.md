@@ -39,7 +39,7 @@ Then load it into Chrome:
 
 **Read to the end of the article**
 1. Click once in the text where you want to start (or select the first few words).
-2. Right-click, then choose **Readaloud: read from here to end of article**. Or press **Alt+Shift+B**.
+2. Right-click, then choose **Readaloud: read from here to end of article**. Or press **Alt+Shift+E**.
 3. It reads on from that point to the end of the page's `<article>`/`<main>` area (or the whole page if it has none), skipping hidden text.
 
 **Get the key points**

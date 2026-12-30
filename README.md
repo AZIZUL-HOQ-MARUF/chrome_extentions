@@ -1,6 +1,6 @@
 # Chrome Extensions
 
-Two Chrome extensions for everyday browsing.
+Three Chrome extensions for everyday browsing.
 
 ---
 
@@ -14,6 +14,18 @@ Hear any web page read aloud in a natural voice. Select text and right-click, or
 - Key points of a page or selection, using Chrome's built-in Gemini Nano
 
 **Setup:** `cd readaloud && npm install && npm run build`, then load unpacked in `chrome://extensions`.
+
+---
+
+## [Bangla Voice](./bangla-voice/)
+
+Type Bangla by speaking. Click in any text box, press **Alt+Shift+D**, speak, and press it again: the text appears at your cursor.
+
+- Offline — runs [TinyASR](https://github.com/dkaraush/tinyasr) entirely in the browser
+- Private — your voice and text never leave your machine and are never saved
+- Live text while you speak, and Esc to cancel
+
+**Setup:** `cd bangla-voice && npm install && npm run build`, then load `bangla-voice/dist` unpacked in `chrome://extensions`.
 
 ---
 

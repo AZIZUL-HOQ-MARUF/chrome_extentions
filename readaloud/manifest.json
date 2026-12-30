@@ -23,7 +23,7 @@
       "description": "Read selected text aloud (press again to stop)"
     },
     "read-to-end": {
-      "suggested_key": { "default": "Alt+Shift+B", "mac": "Alt+Shift+B" },
+      "suggested_key": { "default": "Alt+Shift+E", "mac": "Alt+Shift+E" },
       "description": "Read from the selection (or last click) to the end of the article"
     }
   },

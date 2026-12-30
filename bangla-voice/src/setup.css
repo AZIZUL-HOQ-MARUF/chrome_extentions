@@ -1,0 +1,12 @@
+:root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 640px; margin: 48px auto; padding: 0 20px; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.1rem; margin-top: 32px; }
+button, select { font: inherit; padding: 8px 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+#status { min-height: 1.5em; }
+#status.error { color: light-dark(#b3261e, #ffb4ab); }
+#output { min-height: 6em; padding: 14px; border: 1px solid GrayText; border-radius: 8px; font-size: 1.25rem; overflow-wrap: anywhere; }
+#partial { opacity: 0.65; }
+dl div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid light-dark(#ddd, #444); }
+dd { margin: 0; font-variant-numeric: tabular-nums; }
